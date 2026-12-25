@@ -40,6 +40,11 @@ def active_jobs(now=None):
                     out.append(c)
     except FileNotFoundError:
         pass
+    try:                                             # someone was asked to follow and may reply: Meta gives 24 h to answer
+        with open("replies_state.json", encoding="utf-8") as fh:
+            out += [w for w in json.load(fh).get("waiting", {}).values() if now - datetime.fromisoformat(w["at"]) < timedelta(hours=24)]
+    except FileNotFoundError:
+        pass
     return out
 
 
