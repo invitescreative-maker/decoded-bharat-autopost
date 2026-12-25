@@ -15,5 +15,20 @@
   ],
   "gate_dm": "Namaste! 🙏 Dukaan Website Kit hamare followers ke liye free hai.\n\n1. @decodedbharat.ai ko follow karo\n2. Yahin DONE likh kar reply karo\n\nKit aapko isi chat mein mil jaayegi. Pehle se follow karte ho? Bas DONE likh do.",
   "not_following_dm": "Abhi aapka follow nahi dikh raha 🙂 @decodedbharat.ai ko follow karke yahin phir se DONE likho, kit bhej denge."
+ },
+ {
+  "name": "AI se banao #2 (resume)",
+  "enabled": true,
+  "job_id": "339ad397",
+  "days": 30,
+  "keyword": "RESUME",
+  "gate_dm": "Namaste! 🙏 Resume Kit hamare followers ke liye free hai.\n\n1. @decodedbharat.ai ko follow karo\n2. Yahin DONE likh kar reply karo\n\nKit aapko isi chat mein mil jaayegi. Pehle se follow karte ho? Bas DONE likh do.",
+  "not_following_dm": "Abhi aapka follow nahi dikh raha 🙂 @decodedbharat.ai ko follow karke yahin phir se DONE likho, kit bhej denge.",
+  "dm": "Follow karne ke liye shukriya! 🙏 Ye rahi aapki Resume Kit:\nhttps://raw.githubusercontent.com/invitescreative-maker/decoded-bharat-media/main/kits/resume-kit.txt\n\nIse ChatGPT, Claude ya Gemini mein upload karo, apne rough notes daalo, aur likho: \"Is file ko follow karo aur mera resume banao.\"\n\nAadhaar, PAN ya bank detail mat daalna. Koi dikkat aaye to yahin reply karna.",
+  "public_replies": [
+   "DM bhej diya 📩 Requests folder bhi check karna.",
+   "DM dekho 📩 Kit lene ka tareeka wahan hai.",
+   "Ho gaya! DM check karo 🙌 Na dikhe to Requests mein dekho."
+  ]
  }
 ]
