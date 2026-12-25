@@ -40,6 +40,28 @@ def active(c, now):
     return c.get("enabled") and c.get("media_id") and start <= now <= start + timedelta(days=c.get("days", 30))
 
 
+def campaigns(st):
+    """Campaigns with "job_id" (made before the reel is live) get their media_id and start time once that job has posted."""
+    out = []
+    for c in load(CAMPAIGNS, []):
+        if c.get("enabled") and not c.get("media_id") and c.get("job_id"):
+            links = st.setdefault("linked", {})
+            job = load(ROOT / "jobs" / f"{c['job_id']}.json", {})
+            if c["job_id"] not in links and job.get("status") == "posted" and job.get("link"):
+                try:
+                    for m in poster.api("GET", f"{poster.IG_USER}/media", params={"fields": "id,permalink,timestamp", "limit": 25}).get("data", []):
+                        if m["permalink"].rstrip("/") == job["link"].rstrip("/"):
+                            links[c["job_id"]] = {"media_id": m["id"], "since": when(m["timestamp"]).isoformat()}
+                            DONE.write_text(json.dumps(st, indent=1), encoding="utf-8")
+                except Exception as e:
+                    poster.log(f"could not link campaign yet: {why(e)}")
+            if c["job_id"] not in links:
+                continue
+            c = {**c, **links[c["job_id"]]}
+        out.append(c)
+    return out
+
+
 def comments(media_id):
     out, after = [], None
     for _ in range(10):
@@ -74,7 +96,7 @@ def answer_waiting(st, save, now):
         del waiting[k]; save()
     if not waiting:
         return 0
-    camps = {c["media_id"]: c for c in load(CAMPAIGNS, []) if c.get("enabled") and c.get("gate_dm")}
+    camps = {c["media_id"]: c for c in campaigns(st) if c.get("enabled") and c.get("gate_dm")}
     oldest = min(datetime.fromisoformat(w["at"]) for w in waiting.values())
     chats, after = [], None
     for _ in range(5):
@@ -137,7 +159,7 @@ def run(dry=False, now=None):
             poster.log(f"kits sent to followers: {answer_waiting(st, save, now)}")
         except Exception as e:
             poster.log(f"inbox check failed: {why(e)}")
-    for c in load(CAMPAIGNS, []):
+    for c in campaigns(st):
         if not active(c, now):
             continue
         if not dry and now.timestamp() - st.get("paused", {}).get(c["media_id"], 0) < 3 * 3600:

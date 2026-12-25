@@ -35,7 +35,13 @@ def active_jobs(now=None):
             out.append(j)
     try:                                             # stay awake for quick replies in the first 48 h of a live campaign
         with open("campaigns.json", encoding="utf-8-sig") as fh:
+            try:
+                with open("replies_state.json", encoding="utf-8") as sf:
+                    links = json.load(sf).get("linked", {})
+            except FileNotFoundError:
+                links = {}
             for c in json.load(fh):
+                c = {**c, **links.get(c.get("job_id"), {})}
                 if c.get("enabled") and c.get("media_id") and now - datetime.fromisoformat(c["since"]) < timedelta(hours=48):
                     out.append(c)
     except FileNotFoundError:
