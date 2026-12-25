@@ -33,6 +33,13 @@ def active_jobs(now=None):
         soon = due <= now + timedelta(hours=24)
         if (st == "scheduled" and soon) or (st == "pending" and soon and due >= now - timedelta(hours=1)):
             out.append(j)
+    try:                                             # stay awake for quick replies in the first 48 h of a live campaign
+        with open("campaigns.json", encoding="utf-8-sig") as fh:
+            for c in json.load(fh):
+                if c.get("enabled") and c.get("media_id") and now - datetime.fromisoformat(c["since"]) < timedelta(hours=48):
+                    out.append(c)
+    except FileNotFoundError:
+        pass
     return out
 
 
@@ -46,7 +53,7 @@ def max_run_seconds():
 
 
 def save():
-    sh("git", "add", "-A", "jobs", "videos", "state.json")
+    sh("git", "add", "-A", "jobs", "videos", "state.json", *glob.glob("replies_state.json"))
     if sh("git", "diff", "--cached", "--quiet") != 0:
         sh("git", "commit", "-q", "-m", "autopost state")
     ahead = subprocess.run(["git", "rev-list", "--count", "@{u}..HEAD"], capture_output=True, text=True).stdout.strip()
@@ -65,6 +72,7 @@ def main():
             print("pull failed, retrying", flush=True)
         else:
             sh(sys.executable, "poster.py")
+            sh(sys.executable, "replies.py")
             save()
         jobs = active_jobs()
         if not jobs:

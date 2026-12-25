@@ -46,5 +46,5 @@ jobs:
         run: |
           git config user.name "autopost-bot"
           git config user.email "autopost-bot@users.noreply.github.com"
-          git add -A jobs videos state.json
+          git add -A jobs videos state.json $(ls replies_state.json 2>/dev/null)
           git diff --cached --quiet || (git commit -m "autopost state" && git pull --rebase -q && git push)
